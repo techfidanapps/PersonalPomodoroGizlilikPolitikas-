@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kullanım Koşulları / Terms of Service — Persona Pomodoro</title>
+<title>Kullanım Koşulları — Persona Pomodoro</title>
 <style>
   :root{
     --bg:#fbfaf8; --surface:#ffffff; --text:#1f2328; --muted:#5c6470;
@@ -55,18 +55,57 @@
   @media (max-width:520px){
     h1{font-size:22px} header,main{padding-left:18px; padding-right:18px}
   }
+  .head-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;}
+  .head-row .badge{margin-bottom:0;}
+  .lang-switch{display:inline-flex; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--soft);}
+  .lang-switch button{
+    font:inherit; font-size:13px; font-weight:600; border:0; background:transparent; color:var(--muted);
+    padding:5px 14px; border-radius:999px; cursor:pointer;
+  }
+  .lang-switch button[aria-pressed="true"]{background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.12);}
+  .lang-switch button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  /* JavaScript kapalıysa iki dil de görünür; açıksa yalnızca seçilen. */
+  html[data-view="tr"] [data-lang="en"], html[data-view="en"] [data-lang="tr"]{display:none !important;}
+  html:not([data-view]) .lang-switch{display:none;}
 </style>
+<script>
+(function(){
+  var d=document.documentElement, v=null;
+  try{
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='tr'||q==='en') v=q;
+    else if(location.hash==='#en') v='en';
+    else { var s=localStorage.getItem('pp_lang'); if(s==='tr'||s==='en') v=s; }
+  }catch(e){}
+  if(!v){
+    var langs=navigator.languages||[navigator.language||''];
+    v=String(langs[0]||'').toLowerCase().indexOf('tr')===0?'tr':'en';
+  }
+  d.setAttribute('data-view',v); d.lang=v;
+})();
+</script>
+
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <div class="badge">Persona Pomodoro</div>
-  <h1>Kullanım Koşulları</h1>
-  <p class="meta">Son güncelleme: 15 Aralık 2026 &nbsp;·&nbsp; TechFidan Apps &nbsp;·&nbsp; <a href="#en">English</a></p>
+  <div class="head-row">
+    <div class="badge">Persona Pomodoro</div>
+    <div class="lang-switch" role="group" aria-label="Dil / Language">
+      <button type="button" data-set="tr" aria-pressed="false">Türkçe</button>
+      <button type="button" data-set="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <h1 data-lang="tr" lang="tr">Kullanım Koşulları</h1>
+  <p class="meta" data-lang="tr" lang="tr">Son güncelleme: 15 Aralık 2026 &nbsp;·&nbsp; TechFidan Apps</p>
+  <h1 data-lang="en" lang="en">Terms of Service</h1>
+  <p class="meta" data-lang="en" lang="en">Last updated: December 15, 2026 &nbsp;·&nbsp; TechFidan Apps</p>
 </header>
 
 <main>
+
+<div data-lang="tr" lang="tr">
 
 <p>Bu Kullanım Koşulları, TechFidan Apps ("biz") tarafından geliştirilen <strong>Persona Pomodoro</strong> (eski adıyla Personal Pomodoro) mobil uygulamasının ("Uygulama") kullanımını düzenler. Uygulamayı indirerek veya kullanarak bu koşulları kabul etmiş olursunuz. Kişisel verilerinizin nasıl işlendiği ayrıca <a href="index.html">Gizlilik Politikası</a>'nda açıklanmıştır.</p>
 
@@ -126,12 +165,9 @@
   <li><strong>E-posta:</strong> <a href="mailto:techfidanapss@gmail.com">techfidanapss@gmail.com</a></li>
 </ul>
 
-<hr>
+</div>
 
-<p class="lang-sep" id="en">English Version</p>
-
-<h2>Terms of Service</h2>
-<p class="meta">Last updated: December 15, 2026 · TechFidan Apps</p>
+<div data-lang="en" lang="en">
 
 <p>These Terms of Service govern your use of the <strong>Persona Pomodoro</strong> mobile application (formerly Personal Pomodoro, the "App") developed by TechFidan Apps ("we"). By downloading or using the App you agree to these terms. How we process personal data is described separately in our <a href="index.html">Privacy Policy</a>.</p>
 
@@ -188,6 +224,8 @@
 <h3>14. Contact</h3>
 <p>TechFidan Apps — <a href="mailto:techfidanapss@gmail.com">techfidanapss@gmail.com</a></p>
 
+</div>
+
 </main>
 
 <footer>
@@ -195,5 +233,25 @@
 </footer>
 
 </div>
+<script>
+(function(){
+  var d=document.documentElement;
+  var titles={tr:"Kullanım Koşulları — Persona Pomodoro", en:"Terms of Service — Persona Pomodoro"};
+  function apply(v, remember){
+    d.setAttribute('data-view',v); d.lang=v; document.title=titles[v];
+    var b=document.querySelectorAll('.lang-switch button');
+    for(var i=0;i<b.length;i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-set')===v?'true':'false');
+    var a=document.querySelectorAll('a[href$=".html"], a[href*=".html?"]');
+    for(var j=0;j<a.length;j++){ var h=a[j].getAttribute('href').split('?')[0].split('#')[0]; a[j].setAttribute('href', h+'?lang='+v); }
+    if(remember){
+      try{ localStorage.setItem('pp_lang',v); }catch(e){}
+      try{ var u=new URL(location.href); u.searchParams.set('lang',v); u.hash=''; history.replaceState(null,'',u); }catch(e){}
+    }
+  }
+  var b=document.querySelectorAll('.lang-switch button');
+  for(var i=0;i<b.length;i++) b[i].addEventListener('click', function(){ apply(this.getAttribute('data-set'), true); window.scrollTo(0,0); });
+  apply(d.getAttribute('data-view')||'tr', false);
+})();
+</script>
 </body>
 </html>

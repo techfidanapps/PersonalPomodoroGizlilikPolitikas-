@@ -56,18 +56,57 @@
   @media (max-width:520px){
     h1{font-size:23px} header,main{padding-left:18px; padding-right:18px}
   }
+  .head-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;}
+  .head-row .badge{margin-bottom:0;}
+  .lang-switch{display:inline-flex; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--soft);}
+  .lang-switch button{
+    font:inherit; font-size:13px; font-weight:600; border:0; background:transparent; color:var(--muted);
+    padding:5px 14px; border-radius:999px; cursor:pointer;
+  }
+  .lang-switch button[aria-pressed="true"]{background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.12);}
+  .lang-switch button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  /* JavaScript kapalıysa iki dil de görünür; açıksa yalnızca seçilen. */
+  html[data-view="tr"] [data-lang="en"], html[data-view="en"] [data-lang="tr"]{display:none !important;}
+  html:not([data-view]) .lang-switch{display:none;}
 </style>
+<script>
+(function(){
+  var d=document.documentElement, v=null;
+  try{
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='tr'||q==='en') v=q;
+    else if(location.hash==='#en') v='en';
+    else { var s=localStorage.getItem('pp_lang'); if(s==='tr'||s==='en') v=s; }
+  }catch(e){}
+  if(!v){
+    var langs=navigator.languages||[navigator.language||''];
+    v=String(langs[0]||'').toLowerCase().indexOf('tr')===0?'tr':'en';
+  }
+  d.setAttribute('data-view',v); d.lang=v;
+})();
+</script>
+
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <div class="badge">Personal Pomodoro</div>
-  <h1>Gizlilik Politikası</h1>
-  <p class="meta">Son güncelleme: 6 Aralık 2026 &nbsp;·&nbsp; Yürürlük tarihi: 7 Ekim 2026</p>
+  <div class="head-row">
+    <div class="badge">Personal Pomodoro</div>
+    <div class="lang-switch" role="group" aria-label="Dil / Language">
+      <button type="button" data-set="tr" aria-pressed="false">Türkçe</button>
+      <button type="button" data-set="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <h1 data-lang="tr" lang="tr">Gizlilik Politikası</h1>
+  <p class="meta" data-lang="tr" lang="tr">Son güncelleme: 20 Aralık 2026 &nbsp;·&nbsp; Yürürlük tarihi: 7 Ekim 2026</p>
+  <h1 data-lang="en" lang="en">Privacy Policy</h1>
+  <p class="meta" data-lang="en" lang="en">Last updated: December 20, 2026 &nbsp;·&nbsp; Effective: October 7, 2026</p>
 </header>
 
 <main>
+
+<div data-lang="tr" lang="tr">
 
 <p>Bu gizlilik politikası, <strong>TechFidan Apps</strong> tarafından geliştirilen <strong>Personal Pomodoro</strong> mobil uygulamasının ("Uygulama") kişisel verileri nasıl işlediğini açıklar.</p>
 
@@ -96,7 +135,10 @@
 <ul>
   <li><strong>Odak seansı olayları:</strong> Olay tipi (başlatıldı / tamamlandı / yarıda bırakıldı), planlanan süre, fiilen odaklanılan süre, olayın gerçekleştiği zaman damgası ve cihazınızın saat diliminden hesaplanan yerel tarih.</li>
   <li><strong>Proje adları:</strong> Oluşturduğunuz projelerin adları, oluşturulma tarihi ve arşiv durumu. Proje adları sizin yazdığınız serbest metinlerdir; buraya kişisel bilgi yazmamanızı öneririz.</li>
+  <li><strong>Bilgi kartları (flashcard):</strong> Deste adları; kartların ön ve arka yüz metinleri, bağlı olduğu deste, bir sonraki tekrar tarihi ve tekrar aralığı. Sildiğiniz deste ve kartların içeriği sunucudan silinir; diğer cihazlarınızın da silindiğini öğrenmesi için yalnızca kimliği ve "silindi" işareti kalır.</li>
+  <li><strong>Plan panosu:</strong> Görev başlıkları, tarihleri, saat blokları, durumları (yapılacak / sürüyor / bitti), bağlı proje ve göreve harcanan pomodoro sayısı; günlük pomodoro hedefleriniz. Silinen görevler için de yukarıdaki kural geçerlidir.</li>
 </ul>
+<p>Premium'a geçmeden önce cihazınızda oluşturduğunuz kartlar ve planlar, geçişle birlikte ilk kez yedeklenir; böylece kaldığınız yerden devam edersiniz. Premium üyeliğiniz sona ererse yeni değişiklikler gönderilmez, mevcut yedek silinmez; hesabınızı sildiğinizde tamamı silinir.</p>
 
 <h3>2.4 Her iki durumda da tutulan hesap kayıtları</h3>
 <ul>
@@ -110,7 +152,6 @@
 <p>Aşağıdakiler Premium üyeliğiniz olsa dahi yalnızca cihazınızda kalır:</p>
 <ul>
   <li>Seans öncesi yazdığınız <strong>niyet satırı</strong></li>
-  <li><strong>Plan panosu</strong> görevleri ve notları</li>
   <li>Uygulama ayarları: tema, dil, ses, bildirim ve hatırlatma tercihleri</li>
 </ul>
 
@@ -151,7 +192,7 @@
   <tr><th>Veri</th><th>Amaç</th><th>Hukuki dayanak</th></tr>
   <tr><td>E-posta adresi</td><td>Hesap oluşturma, giriş doğrulama, şifre sıfırlama</td><td>Sözleşmenin ifası</td></tr>
   <tr><td>Günlük toplam odak dakikası</td><td>Uygulama içi jeton ödülünün hesaplanması</td><td>Sözleşmenin ifası</td></tr>
-  <tr><td>Seans olayları ve proje adları (yalnızca Premium)</td><td>Cihazlar arası bulut yedekleme ve senkronizasyon</td><td>Sözleşmenin ifası</td></tr>
+  <tr><td>Seans olayları, proje adları, bilgi kartları ve plan panosu (yalnızca Premium)</td><td>Cihazlar arası bulut yedekleme ve senkronizasyon</td><td>Sözleşmenin ifası</td></tr>
   <tr><td>Jeton ve işlem kayıtları</td><td>Uygulama içi ödül sisteminin yürütülmesi</td><td>Sözleşmenin ifası</td></tr>
   <tr><td>Abonelik durumu</td><td>Premium özelliklere erişim yetkilendirmesi</td><td>Sözleşmenin ifası</td></tr>
   <tr><td>IP adresi (geçici)</td><td>Sunucu bağlantısı, güvenlik ve kötüye kullanımın önlenmesi</td><td>Meşru menfaat</td></tr>
@@ -163,7 +204,7 @@
 <h2>5. Veriler Nerede Saklanıyor</h2>
 <ul>
   <li><strong>Cihazınızda:</strong> Yerel veritabanı, uygulamanın özel depolama alanında tutulur. Ücretsiz kullanımda seanslarınızın ve projelerinizin tek kopyası buradadır. Uygulamayı kaldırdığınızda bu veriler silinir.</li>
-  <li><strong>Sunucuda:</strong> Hesap kaydınız, jeton bakiyeniz ve abonelik durumunuz; Premium üyeyseniz ayrıca seans ve proje kayıtlarınız, altyapı sağlayıcımız <strong>Supabase</strong> (Supabase Inc.) üzerinde barındırılan PostgreSQL veritabanında saklanır. Her tabloda satır düzeyinde güvenlik (Row Level Security) etkindir: her kullanıcı yalnızca kendi kayıtlarına erişebilir.</li>
+  <li><strong>Sunucuda:</strong> Hesap kaydınız, jeton bakiyeniz ve abonelik durumunuz; Premium üyeyseniz ayrıca seans, proje, bilgi kartı ve plan kayıtlarınız, altyapı sağlayıcımız <strong>Supabase</strong> (Supabase Inc.) üzerinde barındırılan PostgreSQL veritabanında saklanır. Her tabloda satır düzeyinde güvenlik (Row Level Security) etkindir: her kullanıcı yalnızca kendi kayıtlarına erişebilir.</li>
   <li><strong>Yurt dışına aktarım:</strong> Supabase sunucuları Türkiye dışında konumlanmaktadır. Hesap oluşturmanız hâlinde yukarıdaki veriler bu sunuculara aktarılır ve orada işlenir. Hesap açmamayı tercih ederek bu aktarımdan tamamen kaçınabilirsiniz.</li>
 </ul>
 
@@ -245,11 +286,10 @@
   <li><strong>E-posta:</strong> <a href="mailto:techfidanapss@gmail.com">techfidanapss@gmail.com</a></li>
 </ul>
 
-<hr>
+</div>
 
-<p class="lang-sep">English Version</p>
+<div data-lang="en" lang="en">
 
-<h2>Privacy Policy (English)</h2>
 <p>This policy explains how <strong>TechFidan Apps</strong> handles personal data in the <strong>Personal Pomodoro</strong> mobile application (the "App").</p>
 
 <p><strong>In short:</strong> the App is fully functional without an account, and in that mode no data ever leaves your device. Even with an account, your sessions and project names are backed up to the cloud <strong>only if you have a Premium subscription</strong>; on the free tier the only thing sent to our servers is your daily focus total, used to award in-app tokens. The App <strong>shows ads to free-tier users</strong> (Google AdMob), which uses your device's advertising ID; ads are currently shown non-personalized, and Premium subscribers see no ads. If the App crashes, a crash report containing no personal information is sent via Firebase Crashlytics so we can fix the problem. To improve the App, anonymous usage statistics containing no personal information are collected via Firebase Analytics; your advertising ID is not used for this and none of this data is used for advertising.</p>
@@ -273,9 +313,12 @@
 <ul>
   <li><strong>Focus session events</strong> — event type (started / completed / abandoned), planned duration, actual focused duration, timestamp, and the local calendar date derived from your device's time zone.</li>
   <li><strong>Project names</strong> — free text you type, along with creation date and archive status. We recommend not putting personal information in project names.</li>
+  <li><strong>Flashcards</strong> — deck names; the front and back text of each card, its deck, next review date and review interval. When you delete a deck or card its content is removed from our servers; only its identifier and a "deleted" marker remain so your other devices learn about the deletion.</li>
+  <li><strong>Plan board</strong> — task titles, dates, time blocks, status (to do / in progress / done), linked project and pomodoros spent; your daily pomodoro targets. Deleted tasks follow the same rule.</li>
 </ul>
+<p>Flashcards and plans created on your device before you upgrade are backed up for the first time when you upgrade, so you continue where you left off. If your Premium subscription ends, new changes are no longer uploaded and the existing backup is kept; deleting your account removes all of it.</p>
 
-<p>Your <strong>intention line</strong>, <strong>plan board</strong> items and all app settings remain on your device and are never transmitted.</p>
+<p>Your <strong>intention line</strong> and all app settings remain on your device and are never transmitted.</p>
 
 <h3>Advertising and Advertising ID</h3>
 <p>The App shows ads to free-tier users through <strong>Google AdMob</strong>: banner ads at the bottom of screens and optional rewarded ads you choose to watch (rewarding tokens or extra focus time). To serve ads, Google processes your device's <strong>advertising ID</strong> and device information such as your IP address at the time of the ad request, under Google's own privacy policy.</p>
@@ -324,6 +367,8 @@
 <h3>Contact</h3>
 <p>TechFidan Apps — <a href="mailto:techfidanapss@gmail.com">techfidanapss@gmail.com</a></p>
 
+</div>
+
 </main>
 
 <footer>
@@ -331,5 +376,25 @@
 </footer>
 
 </div>
+<script>
+(function(){
+  var d=document.documentElement;
+  var titles={tr:"Gizlilik Politikası — Personal Pomodoro", en:"Privacy Policy — Personal Pomodoro"};
+  function apply(v, remember){
+    d.setAttribute('data-view',v); d.lang=v; document.title=titles[v];
+    var b=document.querySelectorAll('.lang-switch button');
+    for(var i=0;i<b.length;i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-set')===v?'true':'false');
+    var a=document.querySelectorAll('a[href$=".html"], a[href*=".html?"]');
+    for(var j=0;j<a.length;j++){ var h=a[j].getAttribute('href').split('?')[0].split('#')[0]; a[j].setAttribute('href', h+'?lang='+v); }
+    if(remember){
+      try{ localStorage.setItem('pp_lang',v); }catch(e){}
+      try{ var u=new URL(location.href); u.searchParams.set('lang',v); u.hash=''; history.replaceState(null,'',u); }catch(e){}
+    }
+  }
+  var b=document.querySelectorAll('.lang-switch button');
+  for(var i=0;i<b.length;i++) b[i].addEventListener('click', function(){ apply(this.getAttribute('data-set'), true); window.scrollTo(0,0); });
+  apply(d.getAttribute('data-view')||'tr', false);
+})();
+</script>
 </body>
 </html>

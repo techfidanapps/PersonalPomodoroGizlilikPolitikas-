@@ -55,18 +55,57 @@
   @media (max-width:520px){
     h1{font-size:22px} header,main{padding-left:18px; padding-right:18px}
   }
+  .head-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;}
+  .head-row .badge{margin-bottom:0;}
+  .lang-switch{display:inline-flex; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--soft);}
+  .lang-switch button{
+    font:inherit; font-size:13px; font-weight:600; border:0; background:transparent; color:var(--muted);
+    padding:5px 14px; border-radius:999px; cursor:pointer;
+  }
+  .lang-switch button[aria-pressed="true"]{background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.12);}
+  .lang-switch button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+  /* JavaScript kapalıysa iki dil de görünür; açıksa yalnızca seçilen. */
+  html[data-view="tr"] [data-lang="en"], html[data-view="en"] [data-lang="tr"]{display:none !important;}
+  html:not([data-view]) .lang-switch{display:none;}
 </style>
+<script>
+(function(){
+  var d=document.documentElement, v=null;
+  try{
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q==='tr'||q==='en') v=q;
+    else if(location.hash==='#en') v='en';
+    else { var s=localStorage.getItem('pp_lang'); if(s==='tr'||s==='en') v=s; }
+  }catch(e){}
+  if(!v){
+    var langs=navigator.languages||[navigator.language||''];
+    v=String(langs[0]||'').toLowerCase().indexOf('tr')===0?'tr':'en';
+  }
+  d.setAttribute('data-view',v); d.lang=v;
+})();
+</script>
+
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <div class="badge">Personal Pomodoro</div>
-  <h1>Hesap ve Veri Silme</h1>
-  <p class="meta">Son güncelleme: 21 Kasım 2026 &nbsp;·&nbsp; TechFidan Apps</p>
+  <div class="head-row">
+    <div class="badge">Personal Pomodoro</div>
+    <div class="lang-switch" role="group" aria-label="Dil / Language">
+      <button type="button" data-set="tr" aria-pressed="false">Türkçe</button>
+      <button type="button" data-set="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <h1 data-lang="tr" lang="tr">Hesap ve Veri Silme</h1>
+  <p class="meta" data-lang="tr" lang="tr">Son güncelleme: 21 Kasım 2026 &nbsp;·&nbsp; TechFidan Apps</p>
+  <h1 data-lang="en" lang="en">Account and Data Deletion</h1>
+  <p class="meta" data-lang="en" lang="en">Last updated: November 21, 2026 &nbsp;·&nbsp; TechFidan Apps</p>
 </header>
 
 <main>
+
+<div data-lang="tr" lang="tr">
 
 <p>Bu sayfa, <strong>Personal Pomodoro</strong> uygulamasındaki hesabınızı ve verilerinizi nasıl sileceğinizi açıklar.</p>
 
@@ -117,11 +156,10 @@
 
 <p>Gizlilik uygulamalarımızın tamamı için <a href="index.html">Gizlilik Politikası</a> sayfasına bakabilirsiniz.</p>
 
-<hr>
+</div>
 
-<p class="lang-sep">English Version</p>
+<div data-lang="en" lang="en">
 
-<h2>Account and Data Deletion (English)</h2>
 <p>This page explains how to delete your account and data in <strong>Personal Pomodoro</strong>.</p>
 
 <h3>Option 1 — In the app (recommended)</h3>
@@ -148,6 +186,8 @@
 
 <p>See our <a href="index.html">Privacy Policy</a> for full details of our data practices.</p>
 
+</div>
+
 </main>
 
 <footer>
@@ -155,5 +195,25 @@
 </footer>
 
 </div>
+<script>
+(function(){
+  var d=document.documentElement;
+  var titles={tr:"Hesap ve Veri Silme — Personal Pomodoro", en:"Account and Data Deletion — Personal Pomodoro"};
+  function apply(v, remember){
+    d.setAttribute('data-view',v); d.lang=v; document.title=titles[v];
+    var b=document.querySelectorAll('.lang-switch button');
+    for(var i=0;i<b.length;i++) b[i].setAttribute('aria-pressed', b[i].getAttribute('data-set')===v?'true':'false');
+    var a=document.querySelectorAll('a[href$=".html"], a[href*=".html?"]');
+    for(var j=0;j<a.length;j++){ var h=a[j].getAttribute('href').split('?')[0].split('#')[0]; a[j].setAttribute('href', h+'?lang='+v); }
+    if(remember){
+      try{ localStorage.setItem('pp_lang',v); }catch(e){}
+      try{ var u=new URL(location.href); u.searchParams.set('lang',v); u.hash=''; history.replaceState(null,'',u); }catch(e){}
+    }
+  }
+  var b=document.querySelectorAll('.lang-switch button');
+  for(var i=0;i<b.length;i++) b[i].addEventListener('click', function(){ apply(this.getAttribute('data-set'), true); window.scrollTo(0,0); });
+  apply(d.getAttribute('data-view')||'tr', false);
+})();
+</script>
 </body>
 </html>
